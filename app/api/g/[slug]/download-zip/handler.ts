@@ -8,7 +8,6 @@ import { isExpired, slugify } from "@/lib/format";
 import {
   bundledAssetUrl,
   fileSize,
-  nodeReadableFromWeb,
   storageAbs,
   streamingZip,
   type ZipEntry,
@@ -62,21 +61,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
         continue;
       }
 
-      let response: Response;
-      try {
-        response = await fetch(new URL(bundledUrl, req.url), { cache: "no-store" });
-      } catch {
-        for (const entry of entries) entry.stream?.destroy();
-        return jsonError("A selected gallery photo could not be retrieved.", 502);
-      }
-      if (!response.ok || !response.body) {
-        for (const entry of entries) entry.stream?.destroy();
-        return jsonError("A selected gallery photo could not be retrieved.", 502);
-      }
       const ext = path.extname(relative ?? "");
       const name = item.original_name || `${(item.title || `nurax-${entries.length + 1}`).replace(/[\\/:*?"<>|]/g, "-")}${ext}`;
-      const size = Number(item.size_bytes) || Number(response.headers.get("content-length")) || 0;
-      entries.push({ stream: nodeReadableFromWeb(response.body), name, size });
+      const size = Number(item.size_bytes) || 0;
+      entries.push({ url: bundledUrl, name, size });
       total += size;
       continue;
     }

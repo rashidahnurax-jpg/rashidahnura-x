@@ -289,12 +289,16 @@ export function nodeReadableFromWeb(stream: ReadableStream<Uint8Array>): Readabl
 export interface ZipEntry {
   absolutePath?: string;
   stream?: Readable;
+  url?: string;
   name: string;
   size: number;
 }
 
 export function streamingZip(entries: ZipEntry[], zipName: string): Response {
   const archive = new yazl.ZipFile();
+  const outputStream = Readable.from(archive.outputStream as AsyncIterable<Uint8Array>);
+  archive.on("error", (error: Error) => outputStream.destroy(error));
+
   const used = new Set<string>();
   for (const entry of entries) {
     let name = entry.name.replace(/[\\/:*?"<>|]/g, "-").trim() || "file";
@@ -307,14 +311,32 @@ export function streamingZip(entries: ZipEntry[], zipName: string): Response {
       i += 1;
     }
     used.add(candidate.toLowerCase());
-    if (entry.stream) {
-      archive.addReadStream(entry.stream, candidate, entry.size > 0 ? { size: entry.size } : undefined);
+    const options = { compress: false, ...(entry.size > 0 ? { size: entry.size } : {}) };
+    if (entry.url) {
+      archive.addReadStreamLazy(candidate, options, (callback) => {
+        void fetch(entry.url!, { cache: "no-store" })
+          .then(async (response) => {
+            if (!response.ok || !response.body) {
+              await response.body?.cancel();
+              callback(new Error(`Unable to retrieve selected media (HTTP ${response.status}).`), Readable.from([]));
+              return;
+            }
+            callback(null, nodeReadableFromWeb(response.body));
+          })
+          .catch((error: unknown) => {
+            callback(
+              error instanceof Error ? error : new Error("Unable to retrieve selected media."),
+              Readable.from([]),
+            );
+          });
+      });
+    } else if (entry.stream) {
+      archive.addReadStream(entry.stream, candidate, options);
     } else if (entry.absolutePath) {
-      archive.addFile(entry.absolutePath, candidate);
+      archive.addFile(entry.absolutePath, candidate, options);
     }
   }
   archive.end();
-  const outputStream = Readable.from(archive.outputStream as AsyncIterable<Uint8Array>);
 
   return new Response(Readable.toWeb(outputStream) as unknown as ReadableStream<Uint8Array>, {
     headers: {
