@@ -619,6 +619,7 @@ function Tile({
   const src = itemLargeSrc(item);
   const film = isFilm(item);
   const photo = item.kind === "photo";
+  const poster = item.title.startsWith("Poster:");
   const allowed =
     photo
       ? gallery.allow_photo_downloads
@@ -634,7 +635,10 @@ function Tile({
               src={src}
               alt={item.title}
               loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.015]"
+              className={cn(
+                "absolute inset-0 h-full w-full transition duration-700 group-hover:scale-[1.015]",
+                poster ? "bg-cream object-contain p-1" : "object-cover",
+              )}
             />
           ) : (
             <span className="absolute inset-0 flex items-center justify-center text-teal-900/20">

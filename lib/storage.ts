@@ -38,13 +38,13 @@ export function storageAbs(relativePath: string | null | undefined): string | nu
 
 export function bundledAssetPath(relativePath: string | null | undefined): string | null {
   if (!relativePath) return null;
-  const match = /^bundled\/highlights\/(original|preview|thumb)\/(IMG_[A-Za-z0-9_-]+)\.(jpg|jpeg|webp)$/i.exec(
-    relativePath,
-  );
+  const match = /^bundled\/highlights\/(original|preview|thumb)\/([A-Za-z0-9][A-Za-z0-9_-]*)\.(jpg|jpeg|png|webp)$/i.exec(relativePath);
   if (!match) return null;
   const [, variant, name, extension] = match;
-  if ((variant === "original" && !["jpg", "jpeg"].includes(extension.toLowerCase())) ||
-      (variant !== "original" && extension.toLowerCase() !== "webp")) {
+  if (
+    (variant === "original" && !["jpg", "jpeg", "png"].includes(extension.toLowerCase())) ||
+    (variant !== "original" && extension.toLowerCase() !== "webp")
+  ) {
     return null;
   }
   const assetRoot = path.resolve(process.cwd(), "assets", "highlights");
@@ -55,9 +55,7 @@ export function bundledAssetPath(relativePath: string | null | undefined): strin
 export function bundledAssetUrl(relativePath: string | null | undefined): string | null {
   const assetPath = bundledAssetPath(relativePath);
   if (!assetPath) return null;
-  const match = /^bundled\/highlights\/(original|preview|thumb)\/(IMG_[A-Za-z0-9_-]+)\.(jpg|jpeg|webp)$/i.exec(
-    relativePath ?? "",
-  );
+  const match = /^bundled\/highlights\/(original|preview|thumb)\/([A-Za-z0-9][A-Za-z0-9_-]*)\.(jpg|jpeg|png|webp)$/i.exec(relativePath ?? "");
   if (!match) return null;
   const [, variant, name, extension] = match;
   const assetBase =

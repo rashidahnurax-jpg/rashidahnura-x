@@ -39,6 +39,8 @@ export default async function HomePage() {
   const flagshipItems = flagship ? getMediaItems(flagship.id) : [];
   const flagshipFilms = flagshipItems.filter((i) => i.kind === "video" || i.kind === "youtube");
   const flagshipPhotos = flagshipItems.filter((i) => i.kind === "photo");
+  const lecturePosters = flagshipPhotos.filter((i) => i.original_name?.startsWith("Flyer_"));
+  const lectureMoments = flagshipPhotos.filter((i) => i.original_name?.startsWith("PROF")).slice(0, 6);
   const lead = featured[0];
   const spotlight = featured.find((g) => g.kind === "flagship") ?? lead;
   const spotlightPreview = spotlight?.kind === "flagship" ? flagshipPhotos.slice(0, 4) : [];
@@ -327,6 +329,80 @@ export default async function HomePage() {
               )}
             </div>
           </div>
+        </section>
+      )}
+
+      {flagship && (lecturePosters.length > 0 || lectureMoments.length > 0) && (
+        <section className="container-x py-16 md:py-24">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="label text-gold-deep">A keepsake collection</p>
+              <h2 className="mt-3 font-serif text-4xl leading-[1.02] text-teal-950 md:text-[52px]">
+                The day, <em className="italic">remembered.</em>
+              </h2>
+              <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-ink/60">
+                Lecture posters and photographs from Professor Rashidah Funke Olanrewaju&apos;s 65th Inaugural Lecture.
+                Open the gallery to view every frame and download the originals.
+              </p>
+            </div>
+            <Link href={`/g/${flagship.slug}`} className="btn-outline shrink-0">
+              Explore the collection <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {lecturePosters.length > 0 && (
+            <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+              {lecturePosters.map((poster) => (
+                <Link
+                  key={poster.id}
+                  href={`/g/${flagship.slug}`}
+                  className="group overflow-hidden rounded-sm border border-gold/20 bg-white p-2 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+                  aria-label={`View ${poster.title} in the lecture gallery`}
+                >
+                  <div className="aspect-[4/5] overflow-hidden bg-cream">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/api/g/${flagship.slug}/media/${poster.id}/preview`}
+                      alt={poster.title ?? "A poster from the 65th Inaugural Lecture"}
+                      width={poster.width ?? undefined}
+                      height={poster.height ?? undefined}
+                      loading="lazy"
+                      className="h-full w-full object-contain transition duration-500 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                  <p className="px-1 pb-1 pt-3 font-serif text-[13px] leading-tight text-teal-950 sm:text-[15px]">
+                    {poster.title?.replace(/^Poster:\s*/, "")}
+                  </p>
+                  <p className="px-1 pb-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-teal-900/35">
+                    View poster
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {lectureMoments.length > 0 && (
+            <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
+              {lectureMoments.map((photo) => (
+                <Link
+                  key={photo.id}
+                  href={`/g/${flagship.slug}`}
+                  className="group relative aspect-[4/3] overflow-hidden rounded-sm bg-teal-950"
+                  aria-label={`View ${photo.title ?? "a lecture photograph"} in the gallery`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/api/g/${flagship.slug}/media/${photo.id}/thumb`}
+                    alt={photo.title ?? "A photograph from the inaugural lecture"}
+                    width={photo.width ?? undefined}
+                    height={photo.height ?? undefined}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
       )}
 

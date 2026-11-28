@@ -50,6 +50,20 @@ CREATE TABLE IF NOT EXISTS sessions (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  used_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS password_reset_attempts (
+  email_hash TEXT NOT NULL,
+  client TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS galleries (
   id TEXT PRIMARY KEY,
   studio_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -197,6 +211,9 @@ CREATE INDEX IF NOT EXISTS idx_galleries_slug ON galleries(slug);
 CREATE INDEX IF NOT EXISTS idx_chapters_gallery ON chapters(gallery_id, position);
 CREATE INDEX IF NOT EXISTS idx_media_gallery ON media_items(gallery_id, position);
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset_tokens(user_id, expires_at);
+CREATE INDEX IF NOT EXISTS idx_password_reset_attempt_email ON password_reset_attempts(email_hash, created_at);
+CREATE INDEX IF NOT EXISTS idx_password_reset_attempt_client ON password_reset_attempts(client, created_at);
 CREATE INDEX IF NOT EXISTS idx_downloads_gallery ON downloads(gallery_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_otp_lookup ON otp_codes(gallery_id, email, created_at);
 CREATE INDEX IF NOT EXISTS idx_access_attempts ON access_attempts(gallery_id, kind, client, created_at);

@@ -15,7 +15,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   const password = typeof body?.password === "string" ? body.password : "";
   const name = safeText(body?.name, 90);
 
-  if (password.length < 8) return jsonError("Choose a password with at least 8 characters.", 400);
+  if (password.length < 12 || password.length > 128) {
+    return jsonError("Choose a password between 12 and 128 characters.", 400);
+  }
 
   const user = get<UserRow>(
     "SELECT * FROM users WHERE invite_token = ? AND status = 'invited' AND role = 'studio'",

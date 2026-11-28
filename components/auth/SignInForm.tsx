@@ -75,6 +75,11 @@ export function SignInForm() {
           </button>
         </div>
       </div>
+      <div className="-mt-2 flex justify-end">
+        <Link href="/signin?reset=request" className="text-[11px] font-semibold text-teal-900 underline underline-offset-2">
+          Forgot password?
+        </Link>
+      </div>
 
       {error && (
         <p role="alert" className="rounded-sm border border-red-900/15 bg-red-50 px-3 py-2.5 text-[12px] text-red-800">

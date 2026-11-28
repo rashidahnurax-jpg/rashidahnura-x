@@ -4,8 +4,9 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { hashPassword } from "./password";
 import { randomToken } from "./password";
-import { buildPhotoDerivatives, itemDir, relativeMediaPath } from "./storage";
+import { buildPhotoDerivatives, itemDir, mimeForName, relativeMediaPath } from "./storage";
 import flagshipHighlights from "./flagship-highlights.json";
+import lectureHighlights from "./lecture-highlights.json";
 
 const SEED_DATE = new Date().toISOString();
 const FLAGSHIP_VIDEOS = [
@@ -164,15 +165,16 @@ export async function ensureFlagshipContent(db: DatabaseSync): Promise<void> {
 async function seedFlagshipAdditions(db: DatabaseSync, galleryId: string): Promise<void> {
   const now = new Date().toISOString();
   const photoChapter = getOrCreateChapter(db, galleryId, "Highlights", now);
+  const lectureChapter = getOrCreateChapter(db, galleryId, "Inaugural day · photographs & keepsakes", now);
   const filmChapter = getOrCreateChapter(db, galleryId, "Films & broadcasts", now);
-  let changed = photoChapter.created || filmChapter.created;
+  let changed = photoChapter.created || lectureChapter.created || filmChapter.created;
   const existingPhoto = db.prepare("SELECT id FROM media_items WHERE gallery_id = ? AND original_name = ?");
   const existingVideo = db.prepare("SELECT id FROM media_items WHERE gallery_id = ? AND youtube_id = ?");
   const insertPhoto = db.prepare(
     `INSERT INTO media_items
       (id, gallery_id, chapter_id, kind, title, status, position, original_name, mime, size_bytes,
        width, height, preview_path, thumb_path, storage_path, created_at, updated_at)
-     VALUES (?, ?, ?, 'photo', ?, 'ready', ?, ?, 'image/jpeg', ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, 'photo', ?, 'ready', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   const insertVideo = db.prepare(
     `INSERT INTO media_items
@@ -188,26 +190,34 @@ async function seedFlagshipAdditions(db: DatabaseSync, galleryId: string): Promi
     ).max,
   ) + 1;
 
-  for (const photo of flagshipHighlights) {
-    if (existingPhoto.get(galleryId, photo.name)) continue;
-    const stem = photo.name.replace(/\.[^.]+$/, "");
-    insertPhoto.run(
-      stableSeedId(`photo:${galleryId}:${photo.name}`),
-      galleryId,
-      photoChapter.id,
-      stem.replace(/[_-]+/g, " "),
-      position++,
-      photo.name,
-      photo.size,
-      photo.width,
-      photo.height,
-      `bundled/highlights/preview/${photo.preview}`,
-      `bundled/highlights/thumb/${photo.thumb}`,
-      `bundled/highlights/original/${photo.name}`,
-      now,
-      now,
-    );
-    changed = true;
+  const photoGroups = [
+    { chapterId: photoChapter.id, photos: flagshipHighlights },
+    { chapterId: lectureChapter.id, photos: lectureHighlights },
+  ];
+  for (const group of photoGroups) {
+    for (const photo of group.photos) {
+      if (existingPhoto.get(galleryId, photo.name)) continue;
+      const stem = photo.name.replace(/\.[^.]+$/, "");
+      const title = "title" in photo && typeof photo.title === "string" ? photo.title : stem.replace(/[_-]+/g, " ");
+      insertPhoto.run(
+        stableSeedId(`photo:${galleryId}:${photo.name}`),
+        galleryId,
+        group.chapterId,
+        title,
+        position++,
+        photo.name,
+        mimeForName(photo.name),
+        photo.size,
+        photo.width,
+        photo.height,
+        `bundled/highlights/preview/${photo.preview}`,
+        `bundled/highlights/thumb/${photo.thumb}`,
+        `bundled/highlights/original/${photo.name}`,
+        now,
+        now,
+      );
+      changed = true;
+    }
   }
 
   for (const video of FLAGSHIP_VIDEOS) {

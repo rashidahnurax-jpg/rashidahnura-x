@@ -13,6 +13,7 @@ const routes: RouteDefinition[] = [
   { pattern: "auth/invite/:token", load: () => import("../auth/invite/[token]/handler") },
   { pattern: "auth/login", load: () => import("../auth/login/handler") },
   { pattern: "auth/logout", load: () => import("../auth/logout/handler") },
+  { pattern: "auth/password-reset/:action", load: () => import("../auth/password-reset/handler") },
   { pattern: "auth/signup", load: () => import("../auth/signup/handler") },
   { pattern: "g/:slug/access/email", load: () => import("../g/[slug]/access/email/handler") },
   { pattern: "g/:slug/access/otp/request", load: () => import("../g/[slug]/access/otp/request/handler") },

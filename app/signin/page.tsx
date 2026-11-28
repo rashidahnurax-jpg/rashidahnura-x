@@ -3,10 +3,15 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, Check, Lock, Mail, KeyRound, Link2 } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { SignInForm } from "@/components/auth/SignInForm";
+import { PasswordResetCompleteForm, PasswordResetRequestForm } from "@/components/auth/PasswordResetForms";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Studio sign in" };
+
+type SignInPageProps = {
+  searchParams: Promise<{ reset?: string | string[]; token?: string | string[] }>;
+};
 
 const MODES = [
   { icon: Link2, text: "Open links for immediate access" },
@@ -15,9 +20,13 @@ const MODES = [
   { icon: Lock, text: "Shared passwords per gallery" },
 ];
 
-export default async function SignInPage() {
+export default async function SignInPage({ searchParams }: SignInPageProps) {
+  const query = await searchParams;
+  const resetValue = Array.isArray(query.reset) ? query.reset[0] : query.reset;
+  const tokenValue = Array.isArray(query.token) ? query.token[0] : query.token;
+  const resetMode = resetValue === "request" || resetValue === "complete" ? resetValue : null;
   const user = await getCurrentUser();
-  if (user) redirect(user.role === "admin" ? "/admin" : "/studio");
+  if (user && !resetMode) redirect(user.role === "admin" ? "/admin" : "/studio");
 
   return (
     <div className="grid min-h-dvh bg-cream-soft lg:grid-cols-[1.02fr_0.98fr]">
@@ -74,13 +83,28 @@ export default async function SignInPage() {
             <Link href="/" className="text-[10px] uppercase tracking-[0.18em] text-teal-900/50">Public site</Link>
           </div>
 
-          <p className="label text-gold-deep">Welcome back</p>
-          <h2 className="mt-3 font-serif text-4xl leading-tight text-teal-950">Sign in to your studio</h2>
-          <p className="mt-2 text-[13px] text-ink/55">
-            Admins use the same door — you&apos;ll land in the console.
-          </p>
-
-          <SignInForm />
+          {resetMode === "request" ? (
+            <>
+              <p className="label text-gold-deep">Account recovery</p>
+              <h2 className="mt-3 font-serif text-4xl leading-tight text-teal-950">Reset your password</h2>
+              <PasswordResetRequestForm />
+            </>
+          ) : resetMode === "complete" ? (
+            <>
+              <p className="label text-gold-deep">Secure reset</p>
+              <h2 className="mt-3 font-serif text-4xl leading-tight text-teal-950">Choose a new password</h2>
+              <PasswordResetCompleteForm token={tokenValue ?? ""} />
+            </>
+          ) : (
+            <>
+              <p className="label text-gold-deep">Welcome back</p>
+              <h2 className="mt-3 font-serif text-4xl leading-tight text-teal-950">Sign in to your studio</h2>
+              <p className="mt-2 text-[13px] text-ink/55">
+                Admins use the same door — you&apos;ll land in the console.
+              </p>
+              <SignInForm />
+            </>
+          )}
 
           <p className="mt-8 text-center text-[10px] uppercase tracking-[0.2em] text-teal-900/35">
             Intentional Intelligence

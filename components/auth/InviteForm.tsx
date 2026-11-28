@@ -16,8 +16,8 @@ export function InviteForm({ token, initialName, email }: { token: string; initi
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (password.length < 8) {
-      setError("Choose at least 8 characters.");
+    if (password.length < 12 || password.length > 128) {
+      setError("Choose between 12 and 128 characters.");
       return;
     }
     if (password !== confirm) {
@@ -72,10 +72,11 @@ export function InviteForm({ token, initialName, email }: { token: string; initi
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            minLength={8}
+            minLength={12}
+            maxLength={128}
             required
             className="field pr-12"
-            placeholder="At least 8 characters"
+            placeholder="At least 12 characters"
           />
           <button
             type="button"
