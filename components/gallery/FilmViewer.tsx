@@ -55,7 +55,7 @@ export function FilmViewer({
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-cream/30 bg-cream/[0.06] px-3 text-cream transition hover:border-turquoise hover:bg-turquoise hover:text-teal-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full border-2 border-turquoise bg-turquoise px-4 text-teal-950 shadow-[0_0_20px_rgba(48,213,180,0.28)] transition hover:border-cream hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           aria-label="Close video player"
         >
           <X className="h-4 w-4" />
