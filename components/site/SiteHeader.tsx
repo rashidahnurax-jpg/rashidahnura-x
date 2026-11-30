@@ -11,6 +11,7 @@ import type { UserRow } from "@/lib/types";
 const NAV = [
   { href: "/galleries", label: "Galleries" },
   { href: "/flagship", label: "The flagship" },
+  { href: "/book", label: "The lecture book" },
   { href: "/#access", label: "Access" },
   { href: "/#studios", label: "For studios" },
 ];

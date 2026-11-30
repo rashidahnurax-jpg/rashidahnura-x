@@ -319,6 +319,10 @@ export default async function HomePage() {
                     Watch lecture
                   </Link>
                 )}
+                <Link href="/book" className="btn-gold">
+                  Read the lecture book
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
 
               {flagshipFilms.length === 0 && (

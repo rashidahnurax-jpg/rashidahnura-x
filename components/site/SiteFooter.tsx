@@ -19,6 +19,7 @@ export function SiteFooter() {
           <p className="label text-cream/40">Explore</p>
           <FooterLink href="/galleries">Featured galleries</FooterLink>
           <FooterLink href="/flagship">65th Inaugural Lecture</FooterLink>
+          <FooterLink href="/book">Read the lecture book</FooterLink>
           <FooterLink href="/signin">Studio sign in</FooterLink>
         </div>
 
